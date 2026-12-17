@@ -18,6 +18,23 @@ Check game-ready meshes inside Blender, before exporting them to your engine. Me
 - Conservative copy repairs for isolated vertices, unused and identity-duplicate material slots, and supported isolated zero-area faces. Unsupported situations may be refused.
 - Static grouping and GLB inspection/comparison. The internal inspector complements, not replaces, the Khronos glTF Validator.
 
+## Anatomy maps and symmetry
+
+Select one armature in Object Mode. In **N → Mesh Forge → Anatomía**, choose your JSON map and click **Auditar proporciones y flexión**. Each key under `mapping` names a chain of three actual bone names in ancestor order. For example:
+
+```json
+{
+  "mapping": {
+    "brazo_L": ["upperarm.L", "forearm.L", "hand.L"],
+    "brazo_R": ["upperarm.R", "forearm.R", "hand.R"]
+  }
+}
+```
+
+Symmetry uses the **chain keys**, not the bone names: a pair must share the same prefix and end in the exact suffixes `_L` and `_R` (case-sensitive). Unmatched chains are still measured, but do not count as symmetry pairs. A map with no matching pairs shows **Simetría no evaluada**; a paired map can show **0 alerts** if no segments exceed the tolerance.
+
+In the JSON summary, `symmetry_status` is `evaluated` or `not_evaluated`, and `symmetry_pairs_compared` counts matched chains in pairs. The existing `symmetry_alerts` counts alerts **per segment** (two segments checked per pair). Zero alerts does not, by itself, establish that symmetry was checked.
+
 ## RC6 baseline validation (before the public packaging change)
 
 | Environment | Evidence |
