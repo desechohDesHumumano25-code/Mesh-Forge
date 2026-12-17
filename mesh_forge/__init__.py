@@ -319,7 +319,9 @@ class MF_PT_panel(bpy.types.Panel):
     def draw(self,context):
         l=self.layout;s=context.scene
         l.label(text='v1.0 RC6 Public • Auditoría integral',icon='LOCKED')
-        l.prop(s,'mf_integrated_glb');l.operator('meshforge.integrated');r=_INTEGRATED.get(s.as_pointer())
+        l.operator('meshforge.integrated')
+        l.label(text='GLB (opcional)')
+        l.prop(s,'mf_integrated_glb',text='');r=_INTEGRATED.get(s.as_pointer())
         if r:
             b=l.box();reason=nav.status(context)
             b.label(text='Informe histórico / desactualizado' if reason else 'Último escaneo; no es certificación',icon='ERROR' if reason else 'INFO')
@@ -348,7 +350,9 @@ class MF_PT_panel(bpy.types.Panel):
             section.operator('meshforge.scan',icon='VIEWZOOM');r=_CACHE.get(s.as_pointer())
             if r:
                 q=r['summary'];b=section.box();b.label(text=f"{q['mesh_objects']} mallas / {q['triangles']} tris");b.label(text=f"{q['used_materials']} materiales / {q['used_material_slots']} slots usados")
-                b.label(text=f"{len(r['issues'])} grupos (último escaneo)"); section.operator('meshforge.export',icon='EXPORT')
+                n=len(r['issues'])
+                b.label(text=f"{n} grupos de hallazgos" if n else ('Sin hallazgos en este escaneo' if q['mesh_objects'] else 'Sin mallas analizadas'))
+                section.operator('meshforge.export',icon='EXPORT')
                 for item in r['issues'][:30]:
                     b=section.box();b.label(text=f"{item['severity']}: {item['code']} ({item['count']})"); b.label(text=item['object']); op=b.operator('meshforge.focus',text='Seleccionar');op.target=item['object']
                 if len(r['issues'])>30:section.label(text='Resto de hallazgos en JSON')
