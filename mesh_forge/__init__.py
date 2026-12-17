@@ -388,7 +388,14 @@ class MF_PT_panel(bpy.types.Panel):
             section=l.box().column()
             section.prop(s,'mf_anatomy_map');section.prop(s,'mf_anatomy_sym');section.label(text='Sin JSON: nombres del Operario B');section.operator('meshforge.anatomy');r=_ANATOMY.get(s.as_pointer())
             if r:
-                b=section.box();q=r['summary'];b.label(text=f"{q['samples']} muestras; {q['symmetry_alerts']} alertas de simetría");b.label(text='Ángulos geométricos, no límites clínicos');b.operator('meshforge.anatomy_export')
+                b=section.box();q=r['summary'];b.label(text=f"{q['samples']} muestras")
+                if q['symmetry_status']=='not_evaluated':
+                    b.label(text='Simetría no evaluada',icon='INFO')
+                    b.label(text='Sin pares de claves _L / _R')
+                else:
+                    b.label(text=f"Pares comparados: {q['symmetry_pairs_compared']}")
+                    b.label(text=f"Alertas de simetría: {q['symmetry_alerts']}")
+                b.label(text='Ángulos geométricos, no límites clínicos');b.operator('meshforge.anatomy_export')
         if _section_header(l,s,'optimizer','Optimización RTS (estática)'):
             section=l.box().column()
             section.operator('meshforge.optimize_plan');section.operator('meshforge.group_copy');r=_OPT.get(s.as_pointer())

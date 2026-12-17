@@ -29,9 +29,11 @@ def audit_anatomy(rig,mapping=None,scene=None,start=None,end=None,subsamples=1,s
     for name,seq in mapping.items():
         r=_measure([world@rig.data.bones[b].head_local*scale for b in seq]);r['bones']=list(seq)
         rest[name]=r
+    symmetry_pairs_compared=0
     for name in rest:
         if not name.endswith('_L') or name[:-2]+'_R' not in rest:continue
         other=name[:-2]+'_R';a,b=rest[name],rest[other]
+        symmetry_pairs_compared+=1
         for field in ('proximal_m','distal_m'):
             delta=abs(a[field]-b[field])/((a[field]+b[field])/2);sym.append(dict(left=name,right=other,segment=field,relative_difference=delta,alert=delta>symmetry_tol))
     def each(f,deps):
@@ -42,4 +44,4 @@ def audit_anatomy(rig,mapping=None,scene=None,start=None,end=None,subsamples=1,s
         return dict(frame=f,chains=rows)
     frames=_run(scene,_frames(scene,start,end,subsamples),each)
     summary={name:dict(min_bend_deg=min(f['chains'][name]['unsigned_bend_deg'] for f in frames),max_bend_deg=max(f['chains'][name]['unsigned_bend_deg'] for f in frames),samples_outside_user_limits=sum(f['chains'][name]['user_limit_alert'] is True for f in frames) if name in bend_limits else None) for name in mapping}
-    return dict(schema='mesh-forge/anatomy/0.6',rig=rig.name,rest=rest,symmetry=sym,frames=frames,summary=dict(samples=len(frames),chains=summary,symmetry_alerts=sum(r['alert'] for r in sym)),settings=dict(symmetry_tolerance=symmetry_tol,user_unsigned_bend_limits=bend_limits),reference=dict(status='not_bundled'),limitations=['Explicitly mapped bone heads are proxies for joint centers; verify mapping visually.','Unsigned angle between consecutive segment vectors; not a signed anatomical joint angle, no twist, hyperextension or multi-axis decomposition.','This edition reports geometric measurements only; no OpenSim reference catalog is bundled.','No automatic anatomical pass/fail, no dynamic OpenSim simulation, no mesh repair.','World-space measured at sampled frames; rig or object scaling can affect results.'])
+    return dict(schema='mesh-forge/anatomy/0.6',rig=rig.name,rest=rest,symmetry=sym,frames=frames,summary=dict(samples=len(frames),chains=summary,symmetry_status='evaluated' if symmetry_pairs_compared else 'not_evaluated',symmetry_pairs_compared=symmetry_pairs_compared,symmetry_alerts=sum(r['alert'] for r in sym)),settings=dict(symmetry_tolerance=symmetry_tol,user_unsigned_bend_limits=bend_limits),reference=dict(status='not_bundled'),limitations=['Explicitly mapped bone heads are proxies for joint centers; verify mapping visually.','Unsigned angle between consecutive segment vectors; not a signed anatomical joint angle, no twist, hyperextension or multi-axis decomposition.','This edition reports geometric measurements only; no OpenSim reference catalog is bundled.','No automatic anatomical pass/fail, no dynamic OpenSim simulation, no mesh repair.','World-space measured at sampled frames; rig or object scaling can affect results.'])
