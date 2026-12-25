@@ -3,6 +3,7 @@ import bpy,json,subprocess,os
 from bpy.props import BoolProperty,FloatProperty,IntProperty,StringProperty,EnumProperty
 from bpy_extras.io_utils import ExportHelper,ImportHelper
 from .core import audit
+from .jsonfile import write_json
 from .repair import repair_copy, clean_slots_copy, consolidate_slots_copy, clean_isolated_zero_faces_copy
 from . import profiles
 from .style import audit_style, PROFILES
@@ -50,7 +51,7 @@ class MF_OT_style_export(bpy.types.Operator,ExportHelper):
         r=_STYLE.get(context.scene.as_pointer())
         if not r:self.report({'ERROR'},'Primero auditar estilo');return {'CANCELLED'}
         try:
-            with open(self.filepath,'x',encoding='utf8') as f:json.dump(r,f,ensure_ascii=False,indent=2,allow_nan=False)
+            write_json(self.filepath,r,ensure_ascii=False,allow_nan=False)
         except (OSError,ValueError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
 class MF_OT_export(bpy.types.Operator,ExportHelper):
@@ -59,7 +60,7 @@ class MF_OT_export(bpy.types.Operator,ExportHelper):
         r=_CACHE.get(context.scene.as_pointer())
         if not r: self.report({'ERROR'},'Primero ejecutar auditoría'); return {'CANCELLED'}
         try:
-            with open(self.filepath,'x',encoding='utf8') as f: json.dump(r,f,indent=2,ensure_ascii=False,allow_nan=False)
+            write_json(self.filepath,r,ensure_ascii=False,allow_nan=False)
         except (OSError,ValueError) as e: self.report({'ERROR'},str(e)); return {'CANCELLED'}
         return {'FINISHED'}
 class MF_OT_focus(bpy.types.Operator):
@@ -81,7 +82,7 @@ class MF_OT_khronos(bpy.types.Operator,ImportHelper):
         try:
             p=subprocess.run([exe,'-o',self.filepath],capture_output=True,text=True,timeout=60)
             r=json.loads(p.stdout); out=self.filepath+'.meshforge.khronos.json'
-            with open(out,'x',encoding='utf8') as f:json.dump(r,f,indent=2)
+            write_json(out,r)
             i=r['issues']; self.report({'INFO'},f"Khronos: {i['numErrors']} errores, {i['numWarnings']} advertencias. JSON: {out}")
         except (OSError,ValueError,KeyError,subprocess.TimeoutExpired) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
@@ -167,7 +168,7 @@ class MF_OT_contact_export(bpy.types.Operator,ExportHelper):
         r=_CONTACT.get(context.scene.as_pointer())
         if not r:self.report({'ERROR'},'Primero auditar contactos');return {'CANCELLED'}
         try:
-            with open(self.filepath,'x',encoding='utf8') as f:json.dump(r,f,ensure_ascii=False,indent=2,allow_nan=False)
+            write_json(self.filepath,r,ensure_ascii=False,allow_nan=False)
         except (OSError,ValueError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
 class MF_OT_rig(bpy.types.Operator):
@@ -188,7 +189,7 @@ class MF_OT_rig_export(bpy.types.Operator,ExportHelper):
         r=_RIG.get(context.scene.as_pointer())
         if not r:self.report({'ERROR'},'Primero auditar rig');return {'CANCELLED'}
         try:
-            with open(self.filepath,'x',encoding='utf8') as f:json.dump(r,f,ensure_ascii=False,indent=2,allow_nan=False)
+            write_json(self.filepath,r,ensure_ascii=False,allow_nan=False)
         except (OSError,ValueError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
 class MF_OT_anatomy(bpy.types.Operator):
@@ -216,7 +217,7 @@ class MF_OT_anatomy_export(bpy.types.Operator,ExportHelper):
         r=_ANATOMY.get(context.scene.as_pointer())
         if not r:self.report({'ERROR'},'Primero auditar anatomía');return {'CANCELLED'}
         try:
-            with open(self.filepath,'x',encoding='utf8') as f:json.dump(r,f,ensure_ascii=False,indent=2,allow_nan=False)
+            write_json(self.filepath,r,ensure_ascii=False,allow_nan=False)
         except (OSError,ValueError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
 class MF_OT_optimize(bpy.types.Operator):
@@ -242,7 +243,7 @@ class MF_OT_opt_export(bpy.types.Operator,ExportHelper):
         r=_OPT.get(context.scene.as_pointer())
         if not r:self.report({'ERROR'},'Primero evaluar');return {'CANCELLED'}
         try:
-            with open(self.filepath,'x',encoding='utf8') as f:json.dump(r,f,ensure_ascii=False,indent=2,allow_nan=False)
+            write_json(self.filepath,r,ensure_ascii=False,allow_nan=False)
         except (OSError,ValueError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
 class MF_OT_glb_audit(bpy.types.Operator,ImportHelper):
@@ -267,7 +268,7 @@ class MF_OT_glb_report(bpy.types.Operator,ExportHelper):
         r=_GLBS.get(context.scene.as_pointer())
         if r is None:return {'CANCELLED'}
         try:
-            with open(self.filepath,'x',encoding='utf8') as f:json.dump(r,f,indent=2,ensure_ascii=False,allow_nan=False)
+            write_json(self.filepath,r,ensure_ascii=False,allow_nan=False)
         except (OSError,ValueError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
 class MF_OT_integrated(bpy.types.Operator):
@@ -290,8 +291,7 @@ class MF_OT_integrated_export(bpy.types.Operator,ExportHelper):
         reason=nav.status(context)
         if reason:self.report({'ERROR'},reason);return {'CANCELLED'}
         try:
-            data=json.dumps(r,indent=2,ensure_ascii=False,allow_nan=False)
-            with open(self.filepath,'x',encoding='utf8') as f:f.write(data)
+            write_json(self.filepath,r,ensure_ascii=False,allow_nan=False)
         except (OSError,ValueError) as e:self.report({'ERROR'},str(e));return {'CANCELLED'}
         return {'FINISHED'}
 class MF_OT_locate(bpy.types.Operator):

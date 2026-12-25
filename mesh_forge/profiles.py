@@ -1,6 +1,7 @@
 """Portable, validated style profiles. No executable data or external links."""
 import json, math
 from pathlib import Path
+from .jsonfile import write_json
 from .style import PROFILES, parse_palette
 SCHEMA='mesh-forge/profile/1'
 FIELDS={'mf_profile':('enum',0,0),'mf_palette':('palette',0,0),'mf_palette_tol':('int',0,255),'mf_flat':('bool',0,0),'mf_budget':('int',0,2147483647),'mf_style_custom':('bool',0,0),'mf_min_roughness':('float',0,1),'mf_max_metallic':('float',0,1),'mf_max_texture':('int',0,32768),'mf_max_slots':('int',0,32768)}
@@ -35,7 +36,7 @@ def seed(scene):
 
 def save(scene,path):
     data=snapshot(scene);validate(data)
-    with open(path,'x',encoding='utf8') as f:json.dump(data,f,indent=2,ensure_ascii=False,allow_nan=False)
+    write_json(path,data,ensure_ascii=False,allow_nan=False)
 
 def load(scene,path):
     with open(path,'rb') as f:raw=f.read(131073)
